@@ -8860,28 +8860,12 @@ local function startHats()
 end
 
 local function eligible()
+	-- no game name check: Roblox translates the name into the player's language
+	-- the hats only need the 01_server remote
 	local storage = game:GetService("ReplicatedStorage")
-	-- the remote can load late on slow devices
-	if not (storage:FindFirstChild("01_server") or storage:WaitForChild("01_server", 30)) then
-		warn("[knife] not eligible: 01_server remote not found")
-		return false
-	end
-	-- GetProductInfo can fail now and then, so retry
-	for attempt = 1, 4 do
-		local ok, info = pcall(function()
-			return game:GetService("MarketplaceService"):GetProductInfo(game.PlaceId)
-		end)
-		if ok and info and info.Name then
-			local name = string.gsub(string.lower(info.Name), "[^%a]", "")
-			if string.find(name, "justabaseplate", 1, true) then return true end
-			warn("[knife] not eligible, game name is: " .. info.Name)
-			return false
-		end
-		task.wait(attempt)
-	end
-	-- name lookup keeps failing: the remote exists, so still ask
-	warn("[knife] could not read the game name, showing the prompt anyway")
-	return true
+	if storage:FindFirstChild("01_server") or storage:WaitForChild("01_server", 30) then return true end
+	note("No prompt: 01_server not found")
+	return false
 end
 
 local function ask()
@@ -8922,7 +8906,10 @@ end
 
 task.spawn(function()
 	startKnife() -- knife first, hats load after
-	if eligible() and running then ask() end
+	local ok, err = pcall(function()
+		if eligible() and running then ask() end
+	end)
+	if not ok then note("Prompt error: " .. tostring(err)) end
 end)
 
 ---------------------------------------------------------------- !clear
