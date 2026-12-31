@@ -8860,11 +8860,28 @@ local function startHats()
 end
 
 local function eligible()
-	if not game:GetService("ReplicatedStorage"):WaitForChild("01_server", 5) then return false end
-	local ok, info = pcall(function()
-		return game:GetService("MarketplaceService"):GetProductInfo(game.PlaceId)
-	end)
-	return ok and string.find(string.lower(info.Name), "just a baseplate", 1, true) ~= nil
+	local storage = game:GetService("ReplicatedStorage")
+	-- the remote can load late on slow devices
+	if not (storage:FindFirstChild("01_server") or storage:WaitForChild("01_server", 30)) then
+		warn("[knife] not eligible: 01_server remote not found")
+		return false
+	end
+	-- GetProductInfo can fail now and then, so retry
+	for attempt = 1, 4 do
+		local ok, info = pcall(function()
+			return game:GetService("MarketplaceService"):GetProductInfo(game.PlaceId)
+		end)
+		if ok and info and info.Name then
+			local name = string.gsub(string.lower(info.Name), "[^%a]", "")
+			if string.find(name, "justabaseplate", 1, true) then return true end
+			warn("[knife] not eligible, game name is: " .. info.Name)
+			return false
+		end
+		task.wait(attempt)
+	end
+	-- name lookup keeps failing: the remote exists, so still ask
+	warn("[knife] could not read the game name, showing the prompt anyway")
+	return true
 end
 
 local function ask()
@@ -8905,7 +8922,7 @@ end
 
 task.spawn(function()
 	startKnife() -- knife first, hats load after
-	if eligible() then ask() end
+	if eligible() and running then ask() end
 end)
 
 ---------------------------------------------------------------- !clear
