@@ -1000,6 +1000,7 @@ local REST = {
 }
 
 local records, pending = {}, {}
+local reanimated = false
 local hatFolder = Instance.new("Folder")
 hatFolder.Name = "KnifeNPCHats"
 hatFolder.Parent = workspace
@@ -1071,6 +1072,11 @@ local function claim(acc)
 			it.claiming = handle
 			acc:SetAttribute("Orbit", true)
 			if release(acc, handle) then
+				if reanimated and not hatFolder:GetAttribute("Warned") then
+					-- came after the reanimate: still welded to you on the server
+					hatFolder:SetAttribute("Warned", true)
+					note("A hat came late. Press Reset once so others see it right")
+				end
 				detach(acc)
 				local mesh = handle:FindFirstChildOfClass("SpecialMesh")
 				it.size, it.scale = handle.Size, mesh and mesh.Scale
@@ -1602,6 +1608,11 @@ local function grabHat(id)
 	if not handle then return nil end
 	acc:SetAttribute("Orbit", true)
 	if not release(acc, handle) then return nil end
+	if reanimated and not hatFolder:GetAttribute("Warned") then
+		-- came after the reanimate: still welded to you on the server
+		hatFolder:SetAttribute("Warned", true)
+		note("A hat came late. Press Reset once so others see it right")
+	end
 	detach(acc)
 	return handle
 end
@@ -8720,7 +8731,6 @@ end
 
 local ignoreResetsUntil = 0
 
-local reanimated = false
 
 local function reanimate()
 	-- running the loader again stacks a second copy on top of the first
@@ -8748,6 +8758,8 @@ end
 
 local function regrabHats()
 	if os.clock() < ignoreResetsUntil then return end
+	reanimated = false -- new character, so it has to reanimate again
+	hatFolder:SetAttribute("Warned", false)
 	resetCount += 1
 	local mine = resetCount
 	task.wait(math.max(Players.RespawnTime, 1) + 2)
@@ -8827,18 +8839,17 @@ local function startHats()
 	end)
 	local ok, got = pcall(fetch, allItems())
 	if not ok then warn("Hat fetch failed: " .. tostring(got)) end
+	if not (ok and got) then pcall(fetch, allItems()) end -- second try BEFORE reanimating
 	while not done do task.wait() end
 	busyFetching = false
 	if not running then return end
 	for _, rec in ipairs(records) do spawnRig(rec) end
 	reanimate()
+	if not running then return end
 
 	for _, it in ipairs(allItems()) do
 		if not alive(it) then
-			busyFetching = true
-			local again, all = pcall(fetch, allItems())
-			busyFetching = false
-			if not (again and all) then note("Some hats are still missing") end
+			note("Some hats are missing. Press Reset once to load them")
 			break
 		end
 	end
