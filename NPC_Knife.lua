@@ -1,6 +1,4 @@
--- DuaKNo knife script
--- Just a Baseplate: asks first, "Yes" = 2 random hat NPCs + hat knife + blood hat
--- Anywhere else (or "No"): normal knife that kills NPCs with a visual knife
+--its fe only on just a baseplate btw and visual on other games, i used my other script "eat npc" and also lwk got some resources from the orignal Grab knife v3 
 
 local env = getgenv()
 if env.DuaKNoKnifeLoaded then return end
@@ -33,8 +31,8 @@ local RANGE, THROW_SPEED = 7, 120
 local KNIFE_ID, BLOOD_ID = 117453812666093, 18851149506
 local KNIFE_REL = CFrame.new(0.000,-1.000,-1.095,-1.000,0.000,0.000,0.000,1.000,0.000,0.000,0.000,-1.000) -- on the right arm
 local BLOOD_REL = CFrame.new(0.000,-1.000,-0.605,0.996,0.087,-0.000,-0.000,-0.000,1.000,0.087,-0.996,-0.000)
-local BLOOD_ROTATION = BLOOD_REL.Rotation -- change this if the blood is not flat on the floor
-local BLOOD_LIFT = 0.1 -- height above the floor
+local BLOOD_ROTATION = BLOOD_REL.Rotation 
+local BLOOD_LIFT = 0.1 
 
 local OFFSET_SIDE = 0
 local OFFSET_FRONT = 2.5
@@ -93,9 +91,9 @@ local function getMotors(model)
 	return out
 end
 
-local states = {} -- ragdoll state per NPC
+local states = {} 
 
--- limp legs: the NPC hops like in the eat script
+-- when u like cut the npc leg he is gonna jump to walk
 local function legsLost(npc)
 	local st = states[npc]
 	if not st then return 0 end
@@ -119,7 +117,7 @@ local function frontOfMe(side)
 	return CFrame.lookAt(position, position - look)
 end
 
--- NPCs that can see what is happening to the victim run away
+-- this is the part that when a npc sees another npc or whatever gettting killed its gonna run away
 local function scareWitnesses(victim)
 	local char = lp.Character
 	local mine = char and char:FindFirstChild("HumanoidRootPart")
@@ -145,7 +143,7 @@ local function scareWitnesses(victim)
 end
 
 
--- network ownership + SimulationRadius
+-- network ownership + SimulationRadius, to make the hats not fall btw change the math.huge to a number 
 table.insert(connections, RunService.Heartbeat:Connect(function()
 	pcall(function() settings().Physics.AllowSleep = false end)
 	pcall(function() sethiddenproperty(lp, "SimulationRadius", math.huge) end)
@@ -155,7 +153,7 @@ end))
 local setHidden = sethiddenproperty or set_hidden_property
 
 local function runReanimator()
--- if it dosent work try Method = 0 or 2 in the settings idk
+-- reanimator if it dosent work try Method = 0 or 2 in the settings idk
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -377,7 +375,7 @@ local function bindParts(source, target)
 		if isRoot and lost and lost.Parent then
 			goal = lost.CFrame -- go grab it back
 		elseif speed.Magnitude < 1 then
-			wobble = -wobble -- tiny shake so it dosent fall asleep
+			wobble = -wobble -- tiny shake so it dosent fall 
 			goal *= CFrame.Angles(0, 0, wobble)
 		end
 
@@ -421,7 +419,7 @@ local setHidden = env.sethiddenproperty or env.set_hidden_property or env.set_hi
 local setSimRadius = env.setsimulationradius or env.set_simulation_radius or env.set_sim_radius or env.setsimradius or env.set_simulation_rad or env.setsimulationrad
 local isOwner = env.isnetworkowner
 
-local SIM_RADIUS = 1000000000
+local SIM_RADIUS = 1000000000 --again another ownership thingy cuz reanimator and the script was separated before and im not changing
 
 local function applySimulation()
 	if setHidden then
@@ -1043,8 +1041,8 @@ local function release(acc, handle)
 		local ok, owned = pcall(owns, handle)
 		if not ok or owned then break end
 		if setHidden then
-			pcall(setHidden, lp, "SimulationRadius", 1000)
-			pcall(setHidden, lp, "MaximumSimulationRadius", 1000)
+			pcall(setHidden, lp, "SimulationRadius", 100000l0)
+			pcall(setHidden, lp, "MaximumSimulationRadius", 1000000)
 		end
 		task.wait()
 	end
@@ -1073,7 +1071,7 @@ local function claim(acc)
 			acc:SetAttribute("Orbit", true)
 			if release(acc, handle) then
 				if reanimated and not hatFolder:GetAttribute("Warned") then
-					-- came after the reanimate: still welded to you on the server
+					-- came after the reanimate still welded to you on the server
 					hatFolder:SetAttribute("Warned", true)
 					note("A hat came late. Press Reset once so others see it right")
 				end
@@ -1675,9 +1673,8 @@ local function followExtras()
 	else
 		place(hatKnife, root.CFrame * CFrame.new(0, 0.3, 0.9) * CFrame.Angles(0, math.pi, 0))
 	end
-end
 
----------------------------------------------------------------- blood
+--blood, i tried to make jjs blood
 
 local STAB_DAMAGE, THROW_DAMAGE = 34, 35
 local BLEED_TIME, RAGDOLL_TIME, KNOCKBACK = 2, 6, 22
@@ -1829,7 +1826,7 @@ local function bleed(part, offset, seconds, strength)
 	end)
 end
 
----------------------------------------------------------------- ragdoll, death, respawn
+-- ragdoll, death, respawn
 
 local function stateOf(model)
 	local st = states[model]
@@ -1911,7 +1908,7 @@ local function sinkAndRespawn(rec, rig)
 	end)
 end
 
--- the whole body goes limp, hat NPCs sink and come back afterwards
+-- so when the npc dies it sinks down and comes back up
 local function kill(model, push, cutHead)
 	local st = stateOf(model)
 	if st.dead then return end
@@ -1983,7 +1980,7 @@ local function kill(model, push, cutHead)
 	local head = model:FindFirstChild("Head")
 	if cutHead and head and st.limp[head] then
 		st.limp[head].socket:Destroy()
-		-- the rip sound from the eat script
+		-- the rip sound from the eat script, I found somewhere on roblox creator store
 		local rip = Instance.new("Sound")
 		rip.SoundId = "rbxassetid://116006481740892"
 		rip.Volume = 2
@@ -2134,7 +2131,9 @@ table.insert(connections, RunService.Stepped:Connect(function()
 	end
 end))
 
----------------------------------------------------------------- your animations A1 - A10
+-- your animations A1 - A10, i used A1 to A10 to save the animation names without forget, also I used Instance X
+-- also this part has the animations of the orignal Grab knife and its comments i lwk skidded this part Buttt theres my ownnn animations too so shh
+
 
 local Anims = (function()
 local data = {}
@@ -4694,7 +4693,7 @@ return {
 					{"FaceCamera", false},
 				} },
 
-			-- [24] SFX  "Water"  (starts at 1.74s)
+			-- [24] SFX  "Water"  (starts at 1.74s) water is just jjs footsteps, thats the actual vfx name for jjs footsteps
 			{ t = 1.74421, kind = "sfx", name = "Water", dur = 3,
 				props = {
 					{"SoundId", "rbxassetid://5761648082"},
@@ -7908,7 +7907,7 @@ local NPC_COMBO = { 7, 8, 9, 10 } -- the NPC's m1
 local MY_COMBO = { 1, 2, 4 } -- your hits back, the last one kills
 local REACH_ME, REACH_HIM = 4.5, 7
 
--- the eat script's arm reach: points a shoulder so the hand goes to a spot
+-- the eat script's arm reach points a shoulder so the hand goes to a spot
 local function reach(motor, torsoCF, side, target, weight)
 	local pivot = torsoCF * motor.C0
 	local animated = pivot * motor.Transform * motor.C1:Inverse()
@@ -7954,7 +7953,7 @@ local function build()
 	local W = CFrame.Angles(math.pi / 2, -math.pi / 4, -math.pi / 2)
 	local I = CFrame.new()
 
-	-- { kind, x, y, z, rotation, size x, size y, size z }  (values from Grab Knife v3)
+	-- { kind, x, y, z, rotation, size x, size y, size z }  (values from Grab Knife v3) (sorry me skid)
 	local data = {
 		{ "Cylinder", 20.4525, 6.145, -134.4, A, 1, .25, .25 },
 		{ "Ball", 19.9725, 6.145, -134.4, B, .35, .35, .35 },
