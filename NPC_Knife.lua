@@ -1041,7 +1041,7 @@ local function release(acc, handle)
 		local ok, owned = pcall(owns, handle)
 		if not ok or owned then break end
 		if setHidden then
-			pcall(setHidden, lp, "SimulationRadius", 100000l0)
+			pcall(setHidden, lp, "SimulationRadius", 1000000)
 			pcall(setHidden, lp, "MaximumSimulationRadius", 1000000)
 		end
 		task.wait()
@@ -1673,6 +1673,7 @@ local function followExtras()
 	else
 		place(hatKnife, root.CFrame * CFrame.new(0, 0.3, 0.9) * CFrame.Angles(0, math.pi, 0))
 	end
+end
 
 --blood, i tried to make jjs blood
 
